@@ -9,6 +9,8 @@ break programmatic callers.
 
 ## [Unreleased]
 
+## [4.4.1] - 2026-12-17
+
 ### Fixed
 
 - **Incident decisions:** `get_incident` shows the moderator decisions on an incident, newest first, with the reason, the comment, who decided and when, in the text and in the widget. Needs the API version that returns them.
