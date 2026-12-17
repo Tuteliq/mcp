@@ -12,6 +12,16 @@ const isHybridEnvelope = (value: unknown): value is HybridEnvelope =>
   && value !== null
   && (value as { scheme?: unknown }).scheme === 'TLQ-HYBRID-RSA-OAEP-AES-256-GCM-v1';
 
+interface IncidentDecision {
+  action: string;
+  reason_code?: string | null;
+  reason_comment?: string | HybridEnvelope | null;
+  moderator_external_id?: string | null;
+  actor_type?: string;
+  relayed_by?: string | null;
+  decided_at?: string | null;
+}
+
 interface IncidentDetail {
   id: string;
   risk_category: string;
@@ -36,7 +46,8 @@ interface IncidentDetail {
   visual_confidence?: number | null;
   contains_text?: boolean | null;
   contains_faces?: boolean | null;
-  review?: Record<string, unknown> | null;
+  review?: IncidentDecision | null;
+  review_history?: IncidentDecision[];
   message_analysis?: Array<{
     message_index: number;
     risk_score: number;
@@ -82,15 +93,19 @@ export function IncidentDetailPage({ data }: Props) {
   const i = data.result;
   const sev = severityColor(i.risk_level);
   const envelopeFields = i._e2e_envelope_fields ?? [];
+  const decisions = i.review_history?.length ? i.review_history : i.review ? [i.review] : [];
   // V3.15.7 — local decryption results (CryptoKey-based; never persisted).
   // Keyed by field name; value is the plaintext UTF-8 returned by the
   // BYOKDecryptPanel after a successful Web Crypto round-trip.
-  const [localDecrypted, setLocalDecrypted] = useState<Partial<Record<'summary' | 'metadata' | 'source_data', string>>>({});
+  const [localDecrypted, setLocalDecrypted] = useState<Partial<Record<'summary' | 'metadata' | 'source_data' | 'review_comment', string>>>({});
 
-  const envelopes: Array<{ field: 'summary' | 'metadata' | 'source_data'; envelope: HybridEnvelope }> = [];
+  const envelopes: Array<{ field: 'summary' | 'metadata' | 'source_data' | 'review_comment'; envelope: HybridEnvelope }> = [];
   if (isHybridEnvelope(i.summary)) envelopes.push({ field: 'summary', envelope: i.summary });
   if (isHybridEnvelope(i.metadata)) envelopes.push({ field: 'metadata', envelope: i.metadata });
   if (isHybridEnvelope(i.source_data)) envelopes.push({ field: 'source_data', envelope: i.source_data });
+  // At most one comment is an envelope: the API keeps only its latest review's.
+  const encryptedComment = decisions.map((d) => d.reason_comment).find(isHybridEnvelope);
+  if (encryptedComment) envelopes.push({ field: 'review_comment', envelope: encryptedComment });
 
   const renderField = (fieldName: 'summary' | 'metadata', value: string | Record<string, unknown> | null | undefined) => {
     // V3.15.7: a locally-decrypted plaintext for this field takes priority.
@@ -291,15 +306,28 @@ export function IncidentDetailPage({ data }: Props) {
         </div>
       )}
 
-      {/* Review history */}
-      {i.review && Object.keys(i.review).length > 0 && (
+      {/* Moderator decisions, newest first */}
+      {decisions.length > 0 && (
         <div style={{ background: '#fff', border: `1px solid ${colors.border}`, borderRadius: 12, padding: '12px 14px', marginBottom: 10 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>
-            Moderator Review (Art 14)
+            Moderator Decisions
           </div>
-          <pre style={{ fontSize: 10, background: colors.bg.tertiary, padding: 8, borderRadius: 6, overflowX: 'auto' }}>
-            {JSON.stringify(i.review, null, 2)}
-          </pre>
+          {decisions.map((d, n) => (
+            <div key={n} style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '6px 16px', ...(n > 0 && { marginTop: 10, paddingTop: 10, borderTop: `1px solid ${colors.border}` }) }}>
+              <MetaRow label="Decision" value={d.action} />
+              <MetaRow label="Reason" value={d.reason_code?.replace(/_/g, ' ')} />
+              {d.reason_comment && (
+                <MetaRow
+                  label="Comment"
+                  value={typeof d.reason_comment === 'string' || localDecrypted.review_comment !== undefined
+                    ? <span style={{ whiteSpace: 'pre-wrap' }}>{typeof d.reason_comment === 'string' ? d.reason_comment : localDecrypted.review_comment}</span>
+                    : '🔒 Encrypted under your customer-controlled key'}
+                />
+              )}
+              {d.moderator_external_id && <MetaRow label="Moderator" value={`${d.moderator_external_id}${d.actor_type ? ` (${d.actor_type})` : ''}${d.relayed_by ? ` via ${d.relayed_by}` : ''}`} />}
+              {d.decided_at && <MetaRow label="Decided at" value={new Date(d.decided_at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'} />}
+            </div>
+          ))}
         </div>
       )}
     </WidgetShell>

@@ -1355,3 +1355,33 @@ export function formatDsaReportSummary(report: DsaTransparencyReport & { credits
     `_${report.notice}_`,
   ].join('\n');
 }
+
+interface IncidentDecision {
+  action: string;
+  reason_code?: string | null;
+  reason_comment?: string | Record<string, unknown> | null;
+  moderator_external_id?: string | null;
+  actor_type?: string;
+  relayed_by?: string | null;
+  decided_at?: string | null;
+}
+
+function formatDecision(d: IncidentDecision): string {
+  const by = d.moderator_external_id ? ` by \`${d.moderator_external_id}\`${d.actor_type ? ` (${d.actor_type})` : ''}` : '';
+  const via = d.relayed_by ? ` via ${d.relayed_by}` : '';
+  const head = `- **${d.action}**: ${d.reason_code ? `\`${d.reason_code}\`` : 'no reason given'}${by}${via}${d.decided_at ? `, ${d.decided_at}` : ''}`;
+  if (!d.reason_comment) return head;
+  const comment = typeof d.reason_comment === 'string' ? d.reason_comment : '_(encrypted comment: decrypt with your RSA private key)_';
+  return `${head}\n${comment.split('\n').map((line) => `  > ${line}`).join('\n')}`;
+}
+
+/**
+ * The moderator decisions on an incident, newest first. An older API returns
+ * none even for a decided incident, so their absence is not reported as
+ * nobody having decided.
+ */
+export function formatIncidentDecisions(incident: object): string {
+  const { review, review_history } = incident as { review?: IncidentDecision | null; review_history?: IncidentDecision[] };
+  const decisions = review_history?.length ? review_history : review ? [review] : [];
+  return `### Moderator decisions\n${decisions.length ? decisions.map(formatDecision).join('\n') : '_No decision returned._'}`;
+}
