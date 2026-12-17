@@ -9,6 +9,10 @@ break programmatic callers.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Incident decisions:** `get_incident` shows the moderator decisions on an incident, newest first, with the reason, the comment, who decided and when, in the text and in the widget. Needs the API version that returns them.
+
 ## [4.4.0] - 2026-11-17
 
 Requires `@tuteliq/sdk` 3.2.0 or later. Every input value accepted before is still accepted.

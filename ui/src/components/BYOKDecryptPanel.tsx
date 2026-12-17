@@ -36,7 +36,7 @@ import {
  */
 
 interface Envelope {
-  field: 'summary' | 'metadata' | 'source_data';
+  field: 'summary' | 'metadata' | 'source_data' | 'review_comment';
   envelope: HybridEnvelope;
 }
 

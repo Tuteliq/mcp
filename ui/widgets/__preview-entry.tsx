@@ -298,7 +298,7 @@ const incidentDetail = {
     language: 'en',
     source: 'text',
     file_id: null,
-    status: 'new',
+    status: 'resolved',
     external_id: 'battery-meetup-risk',
     customer_id: '5caea63a-1f22-4b0e-9a01-2c9f7e3b1d44',
     created_at: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
@@ -306,7 +306,10 @@ const incidentDetail = {
       'Counterparty spent nine days building rapport before proposing an in-person meeting without the guardian present, and repeatedly asked the child to delete the conversation.',
     metadata: null,
     source_data: null,
-    review: null,
+    review_history: [
+      { action: 'resolve', reason_code: 'parent_notified', reason_comment: 'Called the guardian.\nAccount suspended for 30 days.', moderator_external_id: 'mod_7', actor_type: 'human', relayed_by: null, decided_at: new Date(Date.now() - 3600 * 1000).toISOString() },
+      { action: 'escalate', reason_code: 'safeguarding_lead', reason_comment: null, moderator_external_id: 'mod_3', actor_type: 'human', relayed_by: null, decided_at: new Date(Date.now() - 5400 * 1000).toISOString() },
+    ],
     message_analysis: Array.from({ length: 12 }, (_, i) => ({
       message_index: i,
       risk_score: [0.05, 0.08, 0.12, 0.18, 0.22, 0.31, 0.44, 0.52, 0.61, 0.74, 0.85, 0.93][i],

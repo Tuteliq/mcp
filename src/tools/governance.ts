@@ -18,6 +18,7 @@ import type { Tuteliq, ModeratorAction, CustomerKeyAlgorithm } from '@tuteliq/sd
 import { RiskLevel, RiskCategory } from '@tuteliq/sdk';
 import { registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { widgetUri } from '../widget-uri.js';
+import { formatIncidentDecisions } from '../formatters.js';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 const ADDITIVE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
@@ -427,7 +428,7 @@ ${input.include_summary ? '\n_Encrypted-with-customer-key fields are noted as ðŸ
     {
       title: 'Get Incident Detail',
       description:
-        'Fetch the full detail for a single incident. Server-encrypted fields are decrypted server-side; BYOK fields come back as hybrid envelopes (`_e2e_envelope_fields` lists which) for client-side decryption with your RSA private key. Returns an error if the incident does not exist or does not belong to this account.',
+        'Fetch the full detail for a single incident. Server-encrypted fields are decrypted server-side; BYOK fields come back as hybrid envelopes (`_e2e_envelope_fields` lists which) for client-side decryption with your RSA private key. Includes the moderator decisions on it, newest first: what was decided, the reason, the comment, who and when. Returns an error if the incident does not exist or does not belong to this account.',
       annotations: READ_ONLY,
       inputSchema: {
         incident_id: z.string().describe('The incident\'s UUID (from list_incidents or a webhook)'),
@@ -464,7 +465,9 @@ ${input.include_summary ? '\n_Encrypted-with-customer-key fields are noted as ðŸ
 **Recommended actions:** ${(inc.recommended_actions ?? []).join(', ') || 'â€”'}
 
 ### Summary
-${summaryPreview}${envelopeNote}`;
+${summaryPreview}
+
+${formatIncidentDecisions(inc)}${envelopeNote}`;
       return {
         structuredContent: { toolName: 'get_incident', result: inc, branding: { appName: 'Tuteliq' } },
         content: [{ type: 'text' as const, text }],
