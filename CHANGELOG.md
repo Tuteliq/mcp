@@ -9,6 +9,14 @@ break programmatic callers.
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-22
+
+Requires `@tuteliq/sdk` 3.5.0 or later. Every input value accepted before is still accepted.
+
+### Changed
+
+- **Retries record one incident:** every tool that can record an incident sends an `Idempotency-Key` through the SDK, the same key on each automatic retry of a call, so a retried request no longer records a second incident.
+
 ## [4.4.1] - 2026-12-17
 
 ### Fixed
