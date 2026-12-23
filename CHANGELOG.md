@@ -12,6 +12,7 @@ break programmatic callers.
 ### Changed
 
 - **Tool descriptions:** the account, webhook, usage, consent, breach and policy rule tools say what they return, what cannot be undone and which tool to use instead. Every parameter is described. Tool names, inputs and results are unchanged.
+- **Card footer:** every result card reads "Encrypted in transit and at rest · SOC 2 and ISO 27001 audits in progress". End-to-end encryption of incident records stays available to accounts that register a key.
 
 ### Fixed
 
