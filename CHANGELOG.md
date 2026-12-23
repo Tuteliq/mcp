@@ -9,6 +9,10 @@ break programmatic callers.
 
 ## [Unreleased]
 
+### Changed
+
+- **Card footer:** every result card reads "Encrypted in transit and at rest · SOC 2 and ISO 27001 audits in progress". End-to-end encryption of incident records stays available to accounts that register a key.
+
 ## [4.5.0] - 2026-12-22
 
 Requires `@tuteliq/sdk` 3.5.0 or later. Every input value accepted before is still accepted.

@@ -142,7 +142,7 @@ const DEFAULT_TRUST_HREF = 'https://trust.tuteliq.ai/';
  * drift between the widgets that state it. Every widget footer carries it, so
  * a change here is a change to a claim made across the whole surface.
  */
-export const DATA_HANDLING_NOTE = 'End-to-end encrypted · SOC-aligned handling';
+export const DATA_HANDLING_NOTE = 'Encrypted in transit and at rest · SOC 2 and ISO 27001 audits in progress';
 
 function FooterBar({
   note,
