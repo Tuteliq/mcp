@@ -305,10 +305,10 @@ ${result.audit_receipt ? `### Audit receipt\n**Request ID:** \`${result.audit_re
         action: z.enum(MODERATOR_ACTIONS).describe('Action to apply to every incident in the batch.'),
         reason_code: z.enum(REASON_CODES).describe('Reason code recorded on every incident and audit receipt.'),
         reason_comment: z.string().max(4000).optional().describe('Optional free-form comment (encrypted under your registered customer key when E2E is enabled).'),
-        new_risk_level: z.enum(Object.values(RiskLevel) as [RiskLevel, ...RiskLevel[]]).optional(),
-        new_risk_category: z.enum(Object.values(RiskCategory) as [RiskCategory, ...RiskCategory[]]).optional(),
-        moderator_external_id: z.string().max(256).optional(),
-        retention_class: z.enum(['biometric-high-risk', 'safety-high-risk', 'limited-risk', 'minimal-risk']).optional(),
+        new_risk_level: z.enum(Object.values(RiskLevel) as [RiskLevel, ...RiskLevel[]]).optional().describe('Required for downgrade / escalate. Applied to every incident in the batch.'),
+        new_risk_category: z.enum(Object.values(RiskCategory) as [RiskCategory, ...RiskCategory[]]).optional().describe('Required for reclassify. Applied to every incident in the batch.'),
+        moderator_external_id: z.string().max(256).optional().describe('Name of the acting agent. Sent to the API as "mcp:<name>" and defaults to "mcp:agent"; the mcp: prefix is added for you.'),
+        retention_class: z.enum(['biometric-high-risk', 'safety-high-risk', 'limited-risk', 'minimal-risk']).optional().describe('Retention class for the resulting receipts (defaults to limited-risk)'),
       },
     },
     async (input) => {
@@ -367,17 +367,17 @@ ${result.failed === 0 ? '_All reviews recorded with signed Art 12 receipts._' : 
       inputSchema: {
         category: z.string().optional().describe('Filter by risk_category (e.g. "bullying", "grooming", "synthetic_content")'),
         // Incidents are stored as `moderate`; `medium` is accepted as an alias.
-        severity: z.enum(['low', 'moderate', 'medium', 'high', 'critical']).optional(),
+        severity: z.enum(['low', 'moderate', 'medium', 'high', 'critical']).optional().describe('Only incidents of this severity. `medium` is accepted as `moderate`.'),
         // Must match IncidentStatus in the API exactly. This previously offered
         // "reviewing", which the API never writes, so filtering by it returned
         // an empty queue forever with no error.
-        status: z.enum(['new', 'reviewed', 'escalated', 'resolved', 'dismissed']).optional(),
-        source: z.enum(['text', 'voice', 'image', 'video', 'video_stream']).optional(),
+        status: z.enum(['new', 'reviewed', 'escalated', 'resolved', 'dismissed']).optional().describe('Only incidents with this moderation status'),
+        source: z.enum(['text', 'voice', 'image', 'video', 'video_stream']).optional().describe('Only incidents detected in this kind of content'),
         from: z.string().optional().describe('ISO 8601 inclusive lower bound on created_at'),
         to: z.string().optional().describe('ISO 8601 exclusive upper bound on created_at'),
-        platform: z.string().optional(),
-        external_id: z.string().optional(),
-        customer_id: z.string().optional(),
+        platform: z.string().optional().describe('Only incidents from this platform, as named in the detection call'),
+        external_id: z.string().optional().describe('Only incidents recorded with this `external_id`'),
+        customer_id: z.string().optional().describe('Only incidents recorded with this `customer_id`'),
         limit: z.number().int().min(1).max(100).optional().describe('Default 25, max 100'),
         cursor: z.string().optional().describe('Opaque cursor from a prior list_incidents response'),
         include_summary: z.boolean().optional().describe('Decrypt the summary text per row (extra credit per row)'),
@@ -596,8 +596,8 @@ ${rows || '_(no incidents in window)_'}`;
           .optional()
           .describe('Customer or team name for the header, e.g. "Acme Trust & Safety". Supply only if the user has told you their name — never guess or use a placeholder.'),
         category: z.string().optional().describe('Restrict the queue to one risk category'),
-        severity: z.enum(['low', 'moderate', 'medium', 'high', 'critical']).optional(),
-        platform: z.string().optional(),
+        severity: z.enum(['low', 'moderate', 'medium', 'high', 'critical']).optional().describe('Only incidents of this severity. `medium` is accepted as `moderate`.'),
+        platform: z.string().optional().describe('Only incidents from this platform, as named in the detection call'),
         status: z
           .enum(['new', 'reviewed', 'escalated'])
           .optional()
@@ -624,7 +624,7 @@ ${rows || '_(no incidents in window)_'}`;
           .optional()
           .describe('The `review_incident` action you would recommend'),
         confidence: z.number().min(0).max(1).optional().describe('Your confidence, 0-1'),
-        risk_level: z.enum(['low', 'moderate', 'medium', 'high', 'critical']).optional(),
+        risk_level: z.enum(['low', 'moderate', 'medium', 'high', 'critical']).optional().describe('The risk level you assessed, shown as yours'),
         pattern_match: z.string().optional().describe('e.g. "3/3" — how many expected patterns matched'),
         skip: z
           .number()

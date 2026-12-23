@@ -9,6 +9,15 @@ break programmatic callers.
 
 ## [Unreleased]
 
+### Changed
+
+- **Tool descriptions:** the account, webhook, usage, consent, breach and policy rule tools say what they return, what cannot be undone and which tool to use instead. Every parameter is described. Tool names, inputs and results are unchanged.
+
+### Fixed
+
+- `log_breach` says that it sends breach notifications as soon as it is called, and is marked as reaching outside the service (`openWorldHint: true`).
+- `list_policy_rules` says that a rule labels matching results for your own system to apply. It said rules act automatically.
+
 ## [4.5.0] - 2026-12-22
 
 Requires `@tuteliq/sdk` 3.5.0 or later. Every input value accepted before is still accepted.

@@ -50,7 +50,7 @@ export function registerAutomationTools(server: McpServer, client: Tuteliq): voi
     'list_policy_rules',
     {
       title: 'List Policy Rules',
-      description: 'List all policy automation rules. Rules act automatically when detection results match their conditions (block, flag, escalate, notify, or log_only).',
+      description: "List the account's policy rules with their conditions, action, priority, whether each is enabled, and ID. A rule labels matching detection results with an action (block, flag, escalate, notify or log_only) for your own system to apply; Tuteliq does not carry it out. For score thresholds, use get_policy.",
       annotations: READ_ONLY,
       inputSchema: {},
     },
@@ -106,7 +106,7 @@ export function registerAutomationTools(server: McpServer, client: Tuteliq): voi
     'get_policy_rule',
     {
       title: 'Get Policy Rule',
-      description: 'Get the full detail of a single policy automation rule.',
+      description: 'Get one policy rule in full, including the JSON of its conditions and action. Use it to check a rule before changing it. For every rule and its ID use list_policy_rules, and to try rules against an example use evaluate_policy_rules.',
       annotations: READ_ONLY,
       inputSchema: { rule_id: z.string().describe('Rule ID') },
     },
@@ -142,7 +142,7 @@ export function registerAutomationTools(server: McpServer, client: Tuteliq): voi
     'delete_policy_rule',
     {
       title: 'Delete Policy Rule',
-      description: 'Permanently delete a policy automation rule.',
+      description: 'Permanently delete a policy rule, so later detection results are no longer labelled by it. This cannot be undone. To pause a rule and keep it, use update_policy_rule with `enabled: false`.',
       annotations: DESTRUCTIVE,
       inputSchema: { rule_id: z.string().describe('Rule ID to delete') },
     },
@@ -184,7 +184,7 @@ export function registerAutomationTools(server: McpServer, client: Tuteliq): voi
     'get_detection_settings',
     {
       title: 'Get Detection Settings',
-      description: 'Get the account\'s detection settings: which endpoints are enabled/disabled, the default context merged into detection requests, the default conversation type, and the account-level defaults for the profanity/risk-term word-list flags.',
+      description: "Get the account's detection settings: which endpoints are enabled/disabled, the default context merged into detection requests, the default conversation type, and the account-level defaults for the profanity/risk-term word-list flags. Also lists every endpoint that can be enabled. For risk-score thresholds, use get_policy.",
       annotations: READ_ONLY,
       inputSchema: {},
     },
@@ -232,7 +232,7 @@ export function registerAutomationTools(server: McpServer, client: Tuteliq): voi
     'reset_detection_settings',
     {
       title: 'Reset Detection Settings',
-      description: 'Reset detection settings to their defaults (all endpoints enabled, no default context).',
+      description: 'Reset detection settings to their defaults (all endpoints enabled, no default context). The current settings are overwritten and not returned, so read them with get_detection_settings first if they may be needed again. To change one setting, use update_detection_settings.',
       annotations: DESTRUCTIVE,
       inputSchema: {},
     },
@@ -275,7 +275,7 @@ export function registerAutomationTools(server: McpServer, client: Tuteliq): voi
     'get_emerging_threats',
     {
       title: 'Emerging Threats',
-      description: 'Get emerging threat patterns detected across the Tuteliq network over a recent window. Requires Business tier or higher.',
+      description: "Get emerging threat patterns detected across the Tuteliq network over a recent window. Covers all customers, anonymised, not this account's own incidents. For volumes by category or platform use get_intelligence_trends, and for a written weekly summary use get_weekly_digest. Requires Business tier or higher.",
       annotations: READ_ONLY,
       inputSchema: {
         days: z.number().int().min(1).max(90).optional().describe('Window size in days (default: 7, max: 90)'),
@@ -321,7 +321,7 @@ export function registerAutomationTools(server: McpServer, client: Tuteliq): voi
     'get_risk_trends',
     {
       title: 'Risk Trends',
-      description: 'Get anonymised global risk trends over a window. Requires Business tier or higher.',
+      description: "Get anonymised global risk trends over a window. Covers the whole Tuteliq network and takes no filters. To filter by endpoint, age group or platform use get_intelligence_trends, and for this account's own incidents use get_incident_trends. Requires Business tier or higher.",
       annotations: READ_ONLY,
       inputSchema: {
         days: z.number().int().min(1).max(90).optional().describe('Window size in days (default: 30, max: 90)'),

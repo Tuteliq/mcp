@@ -102,7 +102,7 @@ export function registerDetectionTools(server: McpServer, client: Tuteliq): void
       annotations: RECORDS_AND_NOTIFIES,
       inputSchema: {
         content: z.string().describe('The text content to analyze for bullying'),
-        context: contextSchema,
+        context: contextSchema.describe('Optional context about the conversation: who is speaking to whom, language, platform and country'),
         support_threshold: z.enum(['low', 'medium', 'high', 'critical']).optional().describe('Minimum severity to show crisis support resources (default: high). Critical always shows.'),
         continuation_token: z.string().optional().describe('Opaque signed token returned by a prior detect_bullying call. Pass it back to maintain multi-turn awareness without server-side content storage. The result includes a fresh continuation_token to forward into the next call.'),
         reset_conversation: z.boolean().optional().describe('If true, discard any continuation_token and analyze this content as a fresh conversation.'),
@@ -261,7 +261,7 @@ ${formatRationale(result)}
       annotations: RECORDS_AND_NOTIFIES,
       inputSchema: {
         content: z.string().describe('The text content to analyze for unsafe content'),
-        context: contextSchema,
+        context: contextSchema.describe('Optional context about the conversation: who is speaking to whom, language, platform and country'),
         support_threshold: z.enum(['low', 'medium', 'high', 'critical']).optional().describe('Minimum severity to show crisis support resources (default: high). Critical always shows.'),
         verdict_only: z.boolean().optional().describe('Fast mode. Skips generating the rationale, the only free-text field this endpoint produces. Lower latency and a smaller response; the verdict itself is unchanged.'),
         continuation_token: z.string().optional().describe('Opaque signed token returned by a prior detect_unsafe call. Pass it back to maintain multi-turn awareness without server-side content storage. The result includes a fresh continuation_token to forward into the next call. Alternative to context.priorMessages for callers analyzing one new message at a time.'),

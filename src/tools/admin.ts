@@ -15,7 +15,7 @@ import { severityEmoji, formatQuota, formatUsageSummary, formatSafetyClassificat
 // zero-risk and removes the only discrepancy on record.
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false, destructiveHint: false } as const;
 /**
- * The three tools that genuinely reach an open world.
+ * The webhook tools that genuinely reach an open world.
  *
  * `openWorldHint` is false on a tool that only reads from or writes to our own
  * service: a closed domain, like a database query rather than a web search.
@@ -55,7 +55,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'list_webhooks',
     {
       title: 'List Webhooks',
-      description: 'List all webhooks configured for your account.',
+      description: "List the account's webhooks with their name, URL, subscribed events, whether each is active, and ID. Start here to find the ID that the other webhook tools need. Signing secrets are not shown.",
       annotations: READ_ONLY,
       inputSchema: {},
     },
@@ -77,7 +77,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
       'create_webhook',
       {
         title: 'Create Webhook',
-        description: 'Create a new webhook endpoint.',
+        description: 'Register an HTTPS address that Tuteliq sends event notifications to. From then on, matching events on the account are delivered there, so use only an address the user has given you. The signing secret is returned once, in this response, and cannot be read again; regenerate_webhook_secret issues a new one.',
         annotations: EXTERNAL_DESTINATION,
         inputSchema: {
           name: z.string().describe('Display name for the webhook'),
@@ -101,7 +101,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
       'update_webhook',
       {
         title: 'Update Webhook',
-        description: 'Update an existing webhook configuration.',
+        description: 'Change an existing webhook: its name, URL, events, headers, or whether it is active. Only the fields you pass are sent, and each replaces the stored value. Set `is_active: false` to pause deliveries without losing the webhook; delete_webhook removes it. The signing secret is changed with regenerate_webhook_secret.',
         annotations: EXTERNAL_DESTINATION_DESTRUCTIVE,
         inputSchema: {
           id: z.string().describe('Webhook ID'),
@@ -129,7 +129,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'delete_webhook',
     {
       title: 'Delete Webhook',
-      description: 'Permanently delete a webhook.',
+      description: 'Permanently delete a webhook, so its address receives no further events. This cannot be undone. Find the ID with list_webhooks.',
       annotations: DESTRUCTIVE,
       inputSchema: { id: z.string().describe('Webhook ID to delete') },
     },
@@ -143,7 +143,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'test_webhook',
     {
       title: 'Test Webhook',
-      description: 'Send a test payload to a webhook to verify it is working correctly.',
+      description: "Send a test payload to a webhook's address and report whether it was accepted, with the HTTP status code, latency and any error. This makes a real request to that address. Use it after setting up a webhook or when deliveries seem to be missing.",
       annotations: EXTERNAL_DESTINATION,
       inputSchema: { id: z.string().describe('Webhook ID to test') },
     },
@@ -157,7 +157,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'regenerate_webhook_secret',
     {
       title: 'Regenerate Webhook Secret',
-      description: 'Regenerate a webhook signing secret. Invalidates the previous secret immediately.',
+      description: "Replace a webhook's signing secret. The previous secret stops working immediately, so signature checks at the receiving address fail until it has the new one. The new secret is shown only once, in this response.",
       annotations: DESTRUCTIVE,
       inputSchema: { id: z.string().describe('Webhook ID') },
     },
@@ -175,7 +175,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'get_pricing',
     {
       title: 'Pricing Plans',
-      description: 'Get available pricing plans for Tuteliq.',
+      description: "Get Tuteliq's public plans as a short overview: name, displayed price and features. For monthly and yearly prices, call allowances and rate limits, use get_pricing_details. For the account's own plan and usage, use get_usage_monthly.",
       annotations: READ_ONLY,
       inputSchema: {},
     },
@@ -192,7 +192,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'get_pricing_details',
     {
       title: 'Pricing Details',
-      description: 'Get detailed pricing plans with features, limits, and rate caps.',
+      description: "Get Tuteliq's plans with their numbers: monthly and yearly price, API calls included per month, rate limit per minute, and features. Use it to compare plans or check a limit. For a short overview, use get_pricing.",
       annotations: READ_ONLY,
       inputSchema: {},
     },
@@ -220,7 +220,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'get_usage_history',
     {
       title: 'Usage History',
-      description: 'Get daily usage history for the past N days.',
+      description: 'Get request counts per day for the last N days: total, successful and failed. Use it to see a trend. For a single day use get_usage_summary, and for the billing period use get_usage_monthly.',
       annotations: READ_ONLY,
       inputSchema: { days: z.number().optional().describe('Number of days to retrieve (1-30, default: 7)') },
     },
@@ -240,7 +240,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'get_usage_by_tool',
     {
       title: 'Usage by Tool',
-      description: 'Get usage broken down by tool/endpoint for a specific date.',
+      description: "Get one day's request counts, broken down by tool and by API endpoint. Use it to see what the usage was spent on. For that day's totals and what remains, use get_usage_summary.",
       annotations: READ_ONLY,
       inputSchema: { date: z.string().optional().describe('Date in YYYY-MM-DD format (default: today)') },
     },
@@ -256,7 +256,7 @@ export function registerAdminTools(server: McpServer, client: Tuteliq, options: 
     'get_usage_monthly',
     {
       title: 'Monthly Usage',
-      description: 'Get monthly usage summary with billing-period totals and remaining quota.',
+      description: 'Get usage for the current billing period: used, limit, remaining, days left, plan and rate limit. On an enterprise verification plan the figures count verifications instead of credits. For one day use get_usage_summary, and for the live rate limit use get_usage_quota.',
       annotations: READ_ONLY,
       inputSchema: {},
     },
@@ -325,7 +325,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'get_policy',
     {
       title: 'Get Policy Configuration',
-      description: 'Get the account\'s detection policy configuration: per-category thresholds (flag/block risk scores), auto-moderation flags, emotion monitoring, and incident reporting settings.',
+      description: "Get the account's detection policy configuration: per-category thresholds (flag/block risk scores), auto-moderation flags, emotion monitoring, and incident reporting settings. Says so when none is set and the defaults apply. For rules that label matching results use list_policy_rules, and for which endpoints are enabled use get_detection_settings.",
       annotations: READ_ONLY,
       inputSchema: {},
     },
@@ -362,7 +362,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'delete_account_data',
     {
       title: 'Delete Account Data',
-      description: 'Delete all account data (GDPR Right to Erasure). This is irreversible.',
+      description: 'Delete all data held for the account, including incidents (GDPR Right to Erasure). This is irreversible and takes no filter: it cannot delete one record or one person. Call it only when the account owner has clearly asked for everything to be erased, and offer export_account_data first.',
       annotations: DESTRUCTIVE,
       inputSchema: {},
     },
@@ -376,7 +376,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'export_account_data',
     {
       title: 'Export Account Data',
-      description: 'Export all account data as JSON (GDPR Data Portability).',
+      description: 'Export the data held for the account as JSON (GDPR Data Portability). The response lists every collection, but shows only the first 5,000 characters of the data. It warns when a collection could not be read in full, in which case the export is not a complete answer to a data request.',
       annotations: READ_ONLY,
       inputSchema: {},
     },
@@ -401,7 +401,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'record_consent',
     {
       title: 'Record Consent',
-      description: 'Record user consent for data processing (GDPR Article 7).',
+      description: 'Record that consent of one type was given for a version of your policy (GDPR Article 7). It applies to the account this API key belongs to. Call it only for consent actually given. To check what is on record use get_consent_status, and to reverse it use withdraw_consent.',
       annotations: ADDITIVE,
       inputSchema: {
         consent_type: consentTypeEnum.describe('Type of consent to record'),
@@ -418,7 +418,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'get_consent_status',
     {
       title: 'Consent Status',
-      description: 'Get current consent status, optionally filtered by consent type.',
+      description: 'Get the consents on record for the account, each with its type, status and policy version. Pass `type` to check one. For when consents were given or withdrawn, use get_audit_logs.',
       annotations: READ_ONLY,
       inputSchema: { type: consentTypeEnum.optional().describe('Optional: filter by consent type') },
     },
@@ -438,7 +438,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'withdraw_consent',
     {
       title: 'Withdraw Consent',
-      description: 'Withdraw a previously granted consent.',
+      description: 'Withdraw consent of one type for the account (GDPR Article 7.3). This adds a withdrawal record and keeps the consent history. It does not delete any data already held.',
       annotations: DESTRUCTIVE,
       inputSchema: { type: consentTypeEnum.describe('Type of consent to withdraw') },
     },
@@ -452,7 +452,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'rectify_data',
     {
       title: 'Rectify Data',
-      description: 'Rectify (correct) user data (GDPR Right to Rectification). Overwrites existing field values.',
+      description: 'Correct fields in one stored record (GDPR Right to Rectification). The values you pass overwrite the current ones, which this tool does not return, so read the record first. Returns the names of the updated fields.',
       annotations: DESTRUCTIVE,
       inputSchema: {
         collection: z.string().describe('Collection name'),
@@ -470,7 +470,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'get_audit_logs',
     {
       title: 'Audit Logs',
-      description: 'Get audit trail of data operations.',
+      description: "Get the account's audit trail of data operations: access, export, deletion, rectification, consent changes and breach notifications, each with its time and ID. Use it to show what was done with data and when. For the signed receipt of a single detection, use get_audit_receipt.",
       annotations: READ_ONLY,
       inputSchema: {
         action: z.enum(['data_access', 'data_export', 'data_deletion', 'data_rectification', 'consent_granted', 'consent_withdrawn', 'breach_notification']).optional().describe('Filter by action type'),
@@ -497,8 +497,9 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'log_breach',
     {
       title: 'Log Data Breach',
-      description: 'Log a new data breach (GDPR Article 33/34). Starts the 72-hour notification clock.',
-      annotations: DESTRUCTIVE,
+      description: 'Log a new data breach (GDPR Article 33/34). This starts the 72-hour notification clock and immediately sends breach notifications: to the affected users, and to the data protection authority when severity is high or critical. They cannot be recalled, so call it only for a confirmed breach the user has asked to log, never as a test. Later changes go through update_breach_status.',
+      // It sends notifications to people outside this service.
+      annotations: EXTERNAL_DESTINATION_DESTRUCTIVE,
       inputSchema: {
         title: z.string().describe('Brief title of the breach'),
         description: z.string().describe('Detailed description'),
@@ -528,7 +529,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'list_breaches',
     {
       title: 'List Data Breaches',
-      description: 'List all data breaches, optionally filtered by status.',
+      description: "List the account's logged data breaches with title, severity, status and ID, optionally filtered by status. Use get_breach for one breach's description, notification deadline and affected data. Safety incidents are separate: see list_incidents.",
       annotations: READ_ONLY,
       inputSchema: {
         status: breachStatusEnum.optional().describe('Filter by status'),
@@ -551,7 +552,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'get_breach',
     {
       title: 'Data Breach Details',
-      description: 'Get details of a specific data breach.',
+      description: 'Get one data breach in full: description, severity, status, notification progress and deadline, who reported it, and the people and data affected. Find the ID with list_breaches.',
       annotations: READ_ONLY,
       inputSchema: { id: z.string().describe('Breach ID') },
     },
@@ -566,7 +567,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'update_breach_status',
     {
       title: 'Update Breach Status',
-      description: 'Update a breach status and notification progress.',
+      description: 'Update a logged data breach: its status, notification progress and notes. This records progress only and sends no notification itself. Find the ID with list_breaches.',
       annotations: DESTRUCTIVE,
       inputSchema: {
         id: z.string().describe('Breach ID'),
@@ -667,7 +668,7 @@ ${result.recommendations ? `### Recommendation\n${result.recommendations.reason}
     'get_fleet_device',
     {
       title: 'Device Attestation',
-      description: "One device's latest posture attestation: which checks passed and which failed. Costs 1 credit per call.",
+      description: "One device's latest posture attestation: which checks passed and which failed. Use get_fleet for every device and to find the device ID. Costs 1 credit per call.",
       annotations: READ_ONLY,
       inputSchema: {
         device_id: z.string().min(1).describe('The device ID, as listed by get_fleet'),
