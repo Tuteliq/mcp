@@ -5,6 +5,7 @@ import type { Tuteliq, ContextInput } from '@tuteliq/sdk';
 import { loadWidget } from '../package-root.js';
 import { severityEmoji, riskEmoji, formatSupportText, formatRationale, formatContinuation, formatTrajectory, riskScoreScope, verdictStatus, formatMessageRows, resultHeader, analysisIncomplete, incompleteScores, formatSpeakerAndRouting, formatDeterministicFlags, formatNicknameResult } from '../formatters.js';
 import { conversationTypeField, declaredContextFields, textDetectionFields, toSdkContext } from './conversation-type.js';
+import { groomingAgeAndContactFields, groomingMessageFields } from './grooming-fields.js';
 import { harmSignals } from '../support-relevance.js';
 import { withViewId } from '../view-id.js';
 import { widgetUri } from '../widget-uri.js';
@@ -170,16 +171,18 @@ ${formatRationale(result)}
     'detect_grooming',
     {
       title: 'Detect Grooming',
-      description: 'Analyze a conversation for grooming patterns and predatory behavior. Supports optional ages: pass `childAge` for the minor, `participantAge` for the non-minor counterpart, and `senderAge` per message when you have richer multi-party info. For conversations longer than ~20 turns, chunk into sliding windows: every result ends with a "Conversation state" section containing a `continuation_token` — pass that exact string back as `continuation_token` on the next chunk to carry trajectory awareness across windows. No message content is stored server-side; the token is the state. From the second chunk onward the result also carries a "Conversation risk" section: `trajectory_risk` (0-1 across every window seen so far, not just this one), `trajectory` (rising/stable/declining/none) and `severity_series` (per-window severity, oldest first). Grooming is a slow burn, so a window that reads benign can still sit inside a high-risk conversation — judge it on the higher of `risk_score` and `trajectory_risk`.',
+      description: 'Analyze a conversation for grooming patterns and predatory behavior. Supports optional ages: pass `childAge` for the minor, `participantAge` for the non-minor counterpart, and `senderAge` per message when you have richer multi-party info, each with an optional source saying how it is known (`childAgeSource`, `participantAgeSource`, `senderAgeSource`). Pass `firstContactAt` or `firstContactElapsedSeconds` when you know when the participants first made contact. For conversations longer than ~20 turns, chunk into sliding windows: every result ends with a "Conversation state" section containing a `continuation_token`; pass that exact string back as `continuation_token` on the next chunk to carry trajectory awareness across windows. No message content is stored server-side; the token is the state. From the second chunk onward the result also carries a "Conversation risk" section: `trajectory_risk` (0-1 across every window seen so far, not just this one), `trajectory` (rising/stable/declining/none) and `severity_series` (per-window severity, oldest first). Grooming is a slow burn, so a window that reads benign can still sit inside a high-risk conversation, so judge it on the higher of `risk_score` and `trajectory_risk`.',
       annotations: RECORDS_AND_NOTIFIES,
       inputSchema: {
         messages: z.array(z.object({
           role: z.enum(['adult', 'child', 'unknown']),
           content: z.string(),
           senderAge: z.number().optional().describe('Optional age of this message\'s sender'),
+          ...groomingMessageFields,
         })).describe('Array of messages in the conversation'),
         childAge: z.number().optional().describe('Age of the child in the conversation'),
         participantAge: z.number().optional().describe('Optional age of the non-minor participant'),
+        ...groomingAgeAndContactFields,
         context: z.object({
           ...declaredContextFields,
           platform: z.string().optional().describe('Platform name'),
@@ -195,12 +198,16 @@ ${formatRationale(result)}
       },
       _meta: uiMeta('Shows grooming detection results with risk indicators', 'Analyzing conversation for grooming patterns...', 'Grooming analysis complete.'),
     },
-    async ({ messages, childAge, participantAge, context, include_relationship_frame, support_threshold, continuation_token, reset_conversation, verdict_only, attestation, message_id, external_id, customer_id, metadata, incident_moderation_enabled }) => {
+    async ({ messages, childAge, participantAge, childAgeSource, participantAgeSource, firstContactAt, firstContactElapsedSeconds, context, include_relationship_frame, support_threshold, continuation_token, reset_conversation, verdict_only, attestation, message_id, external_id, customer_id, metadata, incident_moderation_enabled }) => {
       try {
         const result = await client.detectGrooming({
           messages,
           childAge,
           participantAge,
+          childAgeSource,
+          participantAgeSource,
+          firstContactAt,
+          firstContactElapsedSeconds,
           context: toSdkContext(context) as ContextInput | undefined,
           includeRelationshipFrame: include_relationship_frame,
           attestation,

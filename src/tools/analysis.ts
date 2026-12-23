@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { declaredContextFields, toSdkContext } from './conversation-type.js';
+import { groomingAgeAndContactFields, groomingMessageFields } from './grooming-fields.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import type { Tuteliq, ContextInput } from '@tuteliq/sdk';
@@ -379,8 +380,12 @@ ${result.recommended_next_steps.map((step, i) => `${i + 1}. ${step}`).join('\n')
             role: z.enum(['adult', 'child', 'unknown']).optional().describe('Sender role (grooming)'),
             sender: z.string().optional().describe('Sender identifier (emotions)'),
             content: z.string(),
+            senderAge: z.number().optional().describe('Optional age of this message\'s sender (grooming only)'),
+            ...groomingMessageFields,
           })).optional().describe('Conversation messages. Required for grooming (use `role`); optional for emotions (use `sender`).'),
           childAge: z.number().optional().describe('Age of the child (grooming only)'),
+          participantAge: z.number().optional().describe('Optional age of the non-minor participant (grooming only)'),
+          ...groomingAgeAndContactFields,
           external_id: z.string().optional().describe('Your correlation ID for this item, echoed in its result'),
         })).min(1).max(50).describe('Items to analyze (max 50)'),
         parallel: z.boolean().optional().describe('Process items in parallel (default: true)'),
@@ -408,8 +413,19 @@ ${result.recommended_next_steps.map((step, i) => `${i + 1}. ${step}`).join('\n')
               return {
                 id: it.id,
                 type: 'grooming' as const,
-                messages: (it.messages ?? []).map(m => ({ role: m.role ?? 'unknown', content: m.content })),
+                messages: (it.messages ?? []).map(m => ({
+                  role: m.role ?? 'unknown',
+                  content: m.content,
+                  senderAge: m.senderAge,
+                  senderAgeSource: m.senderAgeSource,
+                  timestamp: m.timestamp,
+                })),
                 childAge: it.childAge,
+                participantAge: it.participantAge,
+                childAgeSource: it.childAgeSource,
+                participantAgeSource: it.participantAgeSource,
+                firstContactAt: it.firstContactAt,
+                firstContactElapsedSeconds: it.firstContactElapsedSeconds,
                 external_id: it.external_id,
               };
             }
