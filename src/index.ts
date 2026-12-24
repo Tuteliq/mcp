@@ -17,6 +17,9 @@ import { pathToFileURL } from 'node:url';
 
 import { getTransportMode, startStdio } from './transport.js';
 import { PACKAGE_VERSION } from './package-root.js';
+import { TOOLSETS, parseToolsets, toolsetInstructions, type Toolset } from './toolsets.js';
+
+export { TOOLSETS, TOOLSET_NAMES, parseToolsets, type Toolset } from './toolsets.js';
 
 /** A group of tools that a host can leave out when it creates the server. */
 export type ToolGroup = 'verification' | 'webhook-destinations' | 'account-administration';
@@ -42,6 +45,11 @@ export interface CreateServerOptions {
    * assistant was told. Reading the same records stays.
    */
   exclude?: readonly ToolGroup[];
+  /**
+   * Toolsets to load. Left out or empty, every tool is loaded. `exclude` still
+   * applies: naming a toolset never brings back a tool the host left out.
+   */
+  toolsets?: readonly Toolset[];
 }
 
 /** The tools `account-administration` leaves out. */
@@ -61,6 +69,8 @@ export function createServer(apiKeyOverride?: string, options: CreateServerOptio
   // the maximum the SDK accepts.
   const client = new Tuteliq(apiKey, { timeout: 120000 });
 
+  const toolsets = options.toolsets?.length ? options.toolsets : undefined;
+
   const server = new McpServer({
     name: 'tuteliq-mcp',
     title: 'Tuteliq',
@@ -68,7 +78,7 @@ export function createServer(apiKeyOverride?: string, options: CreateServerOptio
     websiteUrl: 'https://tuteliq.ai',
     // On a solid background: the site's transparent favicon loses its dark lines on a dark page.
     icons: [{ src: 'https://api.tuteliq.ai/favicon.png', mimeType: 'image/png', sizes: ['512x512'] }],
-  });
+  }, toolsets && { instructions: toolsetInstructions(toolsets) });
 
   // Register all tool groups
   registerDetectionTools(server, client);
@@ -82,12 +92,23 @@ export function createServer(apiKeyOverride?: string, options: CreateServerOptio
   registerGovernanceTools(server, client);
   registerResources(server);
 
+  // Removed through the SDK's own handles, after the groups register them,
+  // so the tool files keep one registration path each.
+  const { _registeredTools: registered, _registeredResources: resources } = server as unknown as {
+    _registeredTools: Record<string, { remove(): void; _meta?: { ui?: { resourceUri?: string } } }>;
+    _registeredResources: Record<string, { remove(): void }>;
+  };
   if (options.exclude?.includes('account-administration')) {
-    // Removed through the SDK's own handles, after the groups register them,
-    // so the tool files keep one registration path each.
-    const registered = (server as unknown as { _registeredTools: Record<string, { remove(): void }> })._registeredTools;
     for (const name of ACCOUNT_ADMINISTRATION_TOOLS) registered[name]?.remove();
   }
+  if (toolsets) {
+    const loaded = new Set<string>(toolsets.flatMap((name) => TOOLSETS[name]));
+    for (const name of Object.keys(registered)) if (!loaded.has(name)) registered[name].remove();
+  }
+
+  // A widget is listed only while a tool that shows it is.
+  const shown = new Set(Object.values(registered).map((tool) => tool._meta?.ui?.resourceUri));
+  for (const uri of Object.keys(resources)) if (uri.startsWith('ui://') && !shown.has(uri)) resources[uri].remove();
 
   return server;
 }
@@ -109,7 +130,7 @@ function isDirectExecution(): boolean {
 
 // Direct execution: stdio mode
 if (getTransportMode() === 'stdio') {
-  const server = createServer();
+  const server = createServer(undefined, { toolsets: parseToolsets(process.env.TUTELIQ_TOOLSETS) });
   startStdio(server).catch((error) => {
     console.error('Fatal error:', error);
     process.exit(1);

@@ -9,6 +9,18 @@ break programmatic callers.
 
 ## [Unreleased]
 
+## [4.7.0] - 2026-12-24
+
+Every tool is still loaded unless you name toolsets.
+
+### Added
+
+- **Toolsets:** set `TUTELIQ_TOOLSETS` to a comma-separated list (`detection`, `moderation`, `compliance`, `account`, `verification`) to load only those tools over stdio, or pass `toolsets` to `createServer`. With none named, every tool is loaded as before. A group the host leaves out with `exclude` stays out. Only the widgets of the loaded tools are listed.
+
+### Fixed
+
+- **MCP Registry entry:** `server.json` sets `TUTELIQ_MCP_TRANSPORT=stdio`, so a client that installs from the registry gets a running server. Without it the package printed a notice and exited.
+
 ## [4.6.0] - 2026-12-24
 
 Requires `@tuteliq/sdk` 3.6.0. Every input value accepted before is still accepted: each new field is optional.

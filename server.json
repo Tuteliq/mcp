@@ -6,12 +6,12 @@
     "url": "https://github.com/Tuteliq/mcp",
     "source": "github"
   },
-  "version": "4.6.0",
+  "version": "4.7.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@tuteliq/mcp",
-      "version": "4.6.0",
+      "version": "4.7.0",
       "transport": {
         "type": "stdio"
       },
@@ -22,6 +22,18 @@
           "format": "string",
           "isSecret": true,
           "name": "TUTELIQ_API_KEY"
+        },
+        {
+          "description": "Starts the server over stdio, for a client that runs it locally",
+          "format": "string",
+          "value": "stdio",
+          "name": "TUTELIQ_MCP_TRANSPORT"
+        },
+        {
+          "description": "Toolsets to load, comma-separated: detection, moderation, compliance, account, verification. Leave unset for every tool.",
+          "format": "string",
+          "isRequired": false,
+          "name": "TUTELIQ_TOOLSETS"
         }
       ]
     }
