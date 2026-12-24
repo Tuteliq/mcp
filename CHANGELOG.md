@@ -11,7 +11,13 @@ break programmatic callers.
 
 ### Changed
 
+- **Tool descriptions:** the account, webhook, usage, consent, breach and policy rule tools say what they return, what cannot be undone and which tool to use instead. Every parameter is described. Tool names, inputs and results are unchanged.
 - **Card footer:** every result card reads "Encrypted in transit and at rest · SOC 2 and ISO 27001 audits in progress". End-to-end encryption of incident records stays available to accounts that register a key.
+
+### Fixed
+
+- `log_breach` says that it sends breach notifications as soon as it is called, and is marked as reaching outside the service (`openWorldHint: true`).
+- `list_policy_rules` says that a rule labels matching results for your own system to apply. It said rules act automatically.
 
 ## [4.5.0] - 2026-12-22
 

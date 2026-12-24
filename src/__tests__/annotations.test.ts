@@ -45,7 +45,7 @@ describe('tool annotations', () => {
         const src = readFileSync(join(TOOLS_DIR, 'admin.ts'), 'utf8');
         const i = src.indexOf("'update_webhook',");
         expect(i).toBeGreaterThan(-1);
-        const block = src.slice(i, i + 400);
+        const block = src.slice(i, i + 900);
         const ann = block.match(/annotations:\s*(\w+)/)?.[1];
         expect(ann).toBeTruthy();
         // Whichever constant it points at must still assert destructiveHint.
@@ -62,7 +62,7 @@ describe('tool annotations', () => {
         for (const name of EXTERNAL) {
             const i = src.indexOf(`'${name}',`);
             expect(i, `${name} not found`).toBeGreaterThan(-1);
-            const ann = src.slice(i, i + 400).match(/annotations:\s*(\w+)/)?.[1] ?? '';
+            const ann = src.slice(i, i + 900).match(/annotations:\s*(\w+)/)?.[1] ?? '';
             expect(
                 ann,
                 `${name} dispatches to or configures a customer-supplied URL and must claim openWorldHint`,
@@ -125,9 +125,9 @@ describe('annotations follow from what a tool takes', () => {
         expect(tools[name].annotations).toMatchObject({ openWorldHint: true });
     });
 
-    it('claims openWorldHint on exactly those tools and the three webhook tools, and on no other', () => {
+    it('claims openWorldHint on exactly those tools, the three webhook tools and log_breach, which notifies people, and on no other', () => {
         const claimed = names.filter((n) => tools[n].annotations?.openWorldHint === true).sort();
-        expect(claimed).toEqual([...new Set([...recordsAndNotifies, ...fetchesUrl, ...EXTERNAL])].sort());
+        expect(claimed).toEqual([...new Set([...recordsAndNotifies, ...fetchesUrl, ...EXTERNAL, 'log_breach'])].sort());
     });
 
     it('every tool declares all three hints', () => {
