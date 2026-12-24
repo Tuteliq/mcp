@@ -14,7 +14,7 @@ const AGE_SOURCE_DESCRIPTION = 'Optional: `verified`, `estimated`, `self_declare
   + 'the conversation is analysed as if that age had not been sent. An age under 18 is always used. Send only with the age it describes.';
 
 const FIRST_CONTACT_FORMAT = 'a date and time with a time zone, such as 2026-12-22T10:00:00Z or 2026-12-22T11:00:00+01:00';
-const FIRST_CONTACT_EFFECT = 'When it is under 7 days before the latest message time (or the time of the request, when the messages carry none), '
+const FIRST_CONTACT_EFFECT = 'When it is recent at the latest message time (or at the time of the request, when the messages carry none), '
   + 'an alert is not lowered on the grounds that the people seem to know each other already. It never lowers anything; leave it out and nothing changes.';
 
 /**
