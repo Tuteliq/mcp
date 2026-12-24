@@ -103,6 +103,33 @@ describe('detect_grooming', () => {
     });
 });
 
+describe('the first contact time is checked before the API is called', () => {
+    const groom = async (args: Record<string, unknown>) => {
+        sent = [];
+        reply = GROOMING;
+        const r = await (await connect()).callTool({ name: 'detect_grooming', arguments: { messages: MESSAGES, ...args } });
+        return { r, body: sent[0]?.body };
+    };
+
+    it.each(['yesterday', '2026-12-22', '2026-12-22T10:00:00', '2026-12-22 10:00:00Z', ''])('refuses %j, with no time zone or not a time', async (firstContactAt) => {
+        const { r } = await groom({ firstContactAt });
+        expect(r.isError).toBe(true);
+        expect(sent).toHaveLength(0);
+    });
+
+    it.each(['2026-12-22T10:00:00Z', '2026-12-22T11:00:00+01:00', '2026-12-22T10:00Z', '2026-12-22T10:00:00.123Z'])('accepts %j, as the API does', async (firstContactAt) => {
+        const { r, body } = await groom({ firstContactAt });
+        expect(r.isError).toBeFalsy();
+        expect(body.context.first_contact_at).toBe(firstContactAt);
+    });
+
+    it('does not check a message time, which the API reads only beside a first contact', async () => {
+        const { r, body } = await groom({ messages: [{ role: 'adult', content: 'hi', timestamp: 'last tuesday' }, { role: 'child', content: 'hey' }] });
+        expect(r.isError).toBeFalsy();
+        expect(body.messages[0].timestamp).toBe('last tuesday');
+    });
+});
+
 describe('batch_analyze grooming items', () => {
     const batchData = async (item: Record<string, unknown>) => {
         reply = BATCH;
