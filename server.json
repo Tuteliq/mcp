@@ -22,6 +22,12 @@
           "format": "string",
           "isSecret": true,
           "name": "TUTELIQ_API_KEY"
+        },
+        {
+          "description": "Starts the server over stdio, for a client that runs it locally",
+          "format": "string",
+          "value": "stdio",
+          "name": "TUTELIQ_MCP_TRANSPORT"
         }
       ]
     }

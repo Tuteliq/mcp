@@ -9,6 +9,10 @@ break programmatic callers.
 
 ## [Unreleased]
 
+### Fixed
+
+- **MCP Registry entry:** `server.json` sets `TUTELIQ_MCP_TRANSPORT=stdio`, so a client that installs from the registry gets a running server. Without it the package printed a notice and exited.
+
 ## [4.6.0] - 2026-12-24
 
 Requires `@tuteliq/sdk` 3.6.0. Every input value accepted before is still accepted: each new field is optional.
