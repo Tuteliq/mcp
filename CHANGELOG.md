@@ -15,7 +15,7 @@ Every tool is still loaded unless you name toolsets.
 
 ### Added
 
-- **Toolsets:** set `TUTELIQ_TOOLSETS` to a comma-separated list (`detection`, `moderation`, `compliance`, `account`, `verification`) to load only those tools over stdio, or pass `toolsets` to `createServer`. With none named, every tool is loaded as before. A group the host leaves out with `exclude` stays out.
+- **Toolsets:** set `TUTELIQ_TOOLSETS` to a comma-separated list (`detection`, `moderation`, `compliance`, `account`, `verification`) to load only those tools over stdio, or pass `toolsets` to `createServer`. With none named, every tool is loaded as before. A group the host leaves out with `exclude` stays out. Only the widgets of the loaded tools are listed.
 
 ### Fixed
 

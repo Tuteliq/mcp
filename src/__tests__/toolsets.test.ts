@@ -60,6 +60,40 @@ describe('toolsets', () => {
     });
 });
 
+describe('widgets', () => {
+    const resources = async (options?: Parameters<typeof createServer>[1]) =>
+        (await (await connect(options)).listResources()).resources.map((r) => r.uri);
+    const widgets = async (options?: Parameters<typeof createServer>[1]) =>
+        (await resources(options)).filter((uri) => uri.startsWith('ui://')).map((uri) => uri.replace(/^.*\/(.+)\.html$/, '$1')).sort();
+
+    it('are all listed when every tool is loaded', async () => {
+        expect(await widgets()).toEqual([
+            'action-plan', 'detection-result', 'emotions-result', 'incident-detail', 'incident-trends', 'incidents-list',
+            'incidents-overview', 'media-result', 'moderation-queue', 'multi-result', 'report-result', 'synthetic-result',
+        ]);
+    });
+
+    it('are listed only for the tools that are loaded', async () => {
+        expect(await widgets({ toolsets: ['moderation'] })).toEqual(['incident-detail', 'incident-trends', 'incidents-list', 'incidents-overview', 'moderation-queue']);
+        expect(await widgets({ toolsets: ['compliance'] })).toEqual([]);
+    });
+
+    it('are there for every loaded tool that shows one', async () => {
+        for (const name of TOOLSET_NAMES) {
+            const client = await connect({ toolsets: [name] });
+            const listed = (await client.listResources()).resources.map((r) => r.uri);
+            const shown = (await client.listTools()).tools.flatMap((t) => (t._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri ?? []);
+            expect(listed).toEqual(expect.arrayContaining(shown));
+        }
+    });
+
+    it('leave the documentation resources in place', async () => {
+        const docs = (await resources()).filter((uri) => !uri.startsWith('ui://'));
+        expect(docs.length).toBeGreaterThan(0);
+        expect(await resources({ toolsets: ['compliance'] })).toEqual(docs);
+    });
+});
+
 describe('TUTELIQ_TOOLSETS', () => {
     it.each([undefined, '', '  ', ','])('loads everything for %j', (value) => {
         expect(parseToolsets(value)).toBeUndefined();

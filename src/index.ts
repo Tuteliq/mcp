@@ -94,7 +94,10 @@ export function createServer(apiKeyOverride?: string, options: CreateServerOptio
 
   // Removed through the SDK's own handles, after the groups register them,
   // so the tool files keep one registration path each.
-  const registered = (server as unknown as { _registeredTools: Record<string, { remove(): void }> })._registeredTools;
+  const { _registeredTools: registered, _registeredResources: resources } = server as unknown as {
+    _registeredTools: Record<string, { remove(): void; _meta?: { ui?: { resourceUri?: string } } }>;
+    _registeredResources: Record<string, { remove(): void }>;
+  };
   if (options.exclude?.includes('account-administration')) {
     for (const name of ACCOUNT_ADMINISTRATION_TOOLS) registered[name]?.remove();
   }
@@ -102,6 +105,10 @@ export function createServer(apiKeyOverride?: string, options: CreateServerOptio
     const loaded = new Set<string>(toolsets.flatMap((name) => TOOLSETS[name]));
     for (const name of Object.keys(registered)) if (!loaded.has(name)) registered[name].remove();
   }
+
+  // A widget is listed only while a tool that shows it is.
+  const shown = new Set(Object.values(registered).map((tool) => tool._meta?.ui?.resourceUri));
+  for (const uri of Object.keys(resources)) if (uri.startsWith('ui://') && !shown.has(uri)) resources[uri].remove();
 
   return server;
 }
