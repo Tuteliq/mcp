@@ -9,12 +9,14 @@ break programmatic callers.
 
 ## [Unreleased]
 
-Requires `@tuteliq/sdk` 3.6.0.
+## [4.6.0] - 2026-12-24
+
+Requires `@tuteliq/sdk` 3.6.0. Every input value accepted before is still accepted: each new field is optional.
 
 ### Added
 
 - **How each age is known:** `detect_grooming` and grooming items of `batch_analyze` take `childAgeSource`, `participantAgeSource` and, per message, `senderAgeSource` (`verified`, `estimated`, `self_declared` or `unknown`), each sent only with its age.
-- **When the participants first made contact:** `firstContactAt` (a date and time with a time zone) or `firstContactElapsedSeconds`, and a per-message `timestamp`, on the same tools. Grooming items of `batch_analyze` also take `participantAge` and per-message `senderAge`.
+- **When the participants first made contact:** `firstContactAt` (a date and time with a time zone, checked before the request is sent) or `firstContactElapsedSeconds`, and a per-message `timestamp`, on the same tools. Grooming items of `batch_analyze` also take `participantAge` and per-message `senderAge`.
 
 ### Changed
 

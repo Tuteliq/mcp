@@ -53,6 +53,15 @@ describe('tool definitions', () => {
         expect(tool?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, openWorldHint: true });
     });
 
+    it('describe a first contact as recent', () => {
+        const text = all.filter((t) => ['detect_grooming', 'batch_analyze'].includes(t.name)).map((t) => JSON.stringify(t.inputSchema));
+        expect(text).toHaveLength(2);
+        for (const schema of text) {
+            expect(schema).toMatch(/When it is recent/);
+            expect(schema).not.toMatch(/\b\d+ (?:hours?|days?|weeks?)\b/);
+        }
+    });
+
     it('list_policy_rules says rules label results, as create_policy_rule does', () => {
         const d = all.find((t) => t.name === 'list_policy_rules')?.description ?? '';
         expect(d).not.toMatch(/act automatically/i);
