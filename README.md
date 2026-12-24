@@ -412,7 +412,38 @@ differ.
       "command": "npx",
       "args": ["-y", "@tuteliq/mcp"],
       "env": {
-        "TUTELIQ_API_KEY": "your-api-key"
+        "TUTELIQ_API_KEY": "your-api-key",
+        "TUTELIQ_MCP_TRANSPORT": "stdio"
+      }
+    }
+  }
+}
+```
+
+#### Load only some tools
+
+An assistant chooses better from fewer tools. Over stdio, set `TUTELIQ_TOOLSETS`
+to load only the toolsets you need, separated by commas. Leave it unset to load
+every tool. The hosted server does not take this setting.
+
+| Toolset | Tools | Covers |
+|---|---|---|
+| `detection` | 28 | Text, image, voice, video and document analysis, fraud, synthetic content, action plans, reports |
+| `moderation` | 23 | Incidents, the review queue, policy rules, detection settings, trends |
+| `compliance` | 16 | Audit logs, consent, data requests, breaches, transparency reports, encryption keys |
+| `account` | 16 | Webhooks, usage, pricing, service status, devices |
+| `verification` | 4 | Age and identity verification sessions |
+
+```json
+{
+  "mcpServers": {
+    "tuteliq": {
+      "command": "npx",
+      "args": ["-y", "@tuteliq/mcp"],
+      "env": {
+        "TUTELIQ_API_KEY": "your-api-key",
+        "TUTELIQ_MCP_TRANSPORT": "stdio",
+        "TUTELIQ_TOOLSETS": "detection,moderation"
       }
     }
   }

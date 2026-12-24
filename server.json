@@ -28,6 +28,12 @@
           "format": "string",
           "value": "stdio",
           "name": "TUTELIQ_MCP_TRANSPORT"
+        },
+        {
+          "description": "Toolsets to load, comma-separated: detection, moderation, compliance, account, verification. Leave unset for every tool.",
+          "format": "string",
+          "isRequired": false,
+          "name": "TUTELIQ_TOOLSETS"
         }
       ]
     }

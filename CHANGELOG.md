@@ -9,6 +9,10 @@ break programmatic callers.
 
 ## [Unreleased]
 
+### Added
+
+- **Toolsets:** set `TUTELIQ_TOOLSETS` to a comma-separated list (`detection`, `moderation`, `compliance`, `account`, `verification`) to load only those tools over stdio, or pass `toolsets` to `createServer`. With none named, every tool is loaded as before. A group the host leaves out with `exclude` stays out.
+
 ### Fixed
 
 - **MCP Registry entry:** `server.json` sets `TUTELIQ_MCP_TRANSPORT=stdio`, so a client that installs from the registry gets a running server. Without it the package printed a notice and exited.

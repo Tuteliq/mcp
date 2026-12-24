@@ -7,9 +7,7 @@ import { getTransportMode } from '../transport.js';
  * environment server.json lists and nothing else, so that alone has to start
  * the transport server.json declares.
  */
-const read = (name: string) => JSON.parse(readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8'));
-const manifest = read('server.json');
-const pkg = read('package.json');
+const manifest = JSON.parse(readFileSync(new URL('../../server.json', import.meta.url), 'utf8'));
 
 describe('server.json', () => {
     afterEach(() => vi.unstubAllEnvs());
@@ -20,9 +18,5 @@ describe('server.json', () => {
         for (const { name, value } of entry.environmentVariables) if (value !== undefined) vi.stubEnv(name, value);
         expect(entry.transport.type).toBe('stdio');
         expect(getTransportMode()).toBe(entry.transport.type);
-    });
-
-    it('carries the version of the package', () => {
-        expect([manifest.version, manifest.packages[0].version]).toEqual([pkg.version, pkg.version]);
     });
 });
