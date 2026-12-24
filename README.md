@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@tuteliq/mcp"><img src="https://img.shields.io/npm/v/@tuteliq/mcp.svg" alt="npm version"></a>
   <a href="https://github.com/Tuteliq/mcp/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Tuteliq/mcp.svg" alt="license"></a>
+  <a href="https://glama.ai/mcp/servers/Tuteliq/mcp"><img src="https://glama.ai/mcp/servers/Tuteliq/mcp/badges/score.svg" alt="Tuteliq MCP server on Glama"></a>
 </p>
 
 <p align="center">
@@ -32,6 +33,10 @@ Tuteliq MCP Server brings AI-powered child safety tools directly into Claude, Cu
 **Fast mode.** Pass `verdict_only: true` on `detect_grooming` or `detect_bullying` to get just the verdict (risk level, flags, recommended action) without the per-message breakdown — lower latency for real-time screening. The verdict itself is unchanged.
 
 **Interactive results.** In hosts that support MCP Apps, results render as interactive cards rather than walls of JSON — see [Interactive widgets](#interactive-widgets) below.
+
+## Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/Tuteliq/mcp), where you can browse its tools, check its quality score and test it online with [MCP Inspector](https://glama.ai/mcp/inspector) before you install it.
 
 ## Interactive widgets
 

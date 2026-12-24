@@ -188,7 +188,7 @@ ${result.recommended_followup}`;
     'get_action_plan',
     {
       title: 'Get Action Plan',
-      description: 'Generate age-appropriate guidance and action steps for handling a safety situation.',
+      description: 'Generate age-appropriate guidance and action steps for handling a safety situation you describe. Use it after a detection, or when someone asks what to do next; it gives advice and does not analyse content for risk. For a write-up of what happened, use generate_report.',
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
       inputSchema: {
         situation: z.string().describe('Description of the situation needing guidance'),
@@ -238,7 +238,7 @@ ${result.steps.map((step, i) => `${i + 1}. ${step}`).join('\n')}`;
     'generate_report',
     {
       title: 'Generate Report',
-      description: 'Generate a comprehensive incident report from a conversation.',
+      description: 'Generate an incident report from a conversation. Pass the messages in order; the report is returned to you and is not stored as an incident. For advice on how to respond, use get_action_plan. To read an incident already on record, use get_incident.',
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
       inputSchema: {
         messages: z.array(z.object({
